@@ -31,6 +31,9 @@
         "@popperjs/core": "^2.11.8"
     },
     "overrides": {
-        "serialize-javascript": "7.0.5"
+        "serialize-javascript": "7.1.5",
+        "vite": "^8.4.2",
+        "vitest": "^4.1.12",
+        "@vitest/mocker": "^4.1.12"
     }
 }
