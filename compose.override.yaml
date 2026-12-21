@@ -2,9 +2,9 @@ version: '3'
 
 services:
 ###> doctrine/mongodb-odm-bundle ###
-  mongodb:
+  mongo:
     ports:
-      - "27017"
+      - "27017:27017"
 ###< doctrine/mongodb-odm-bundle ###
 
 ###> symfony/mailer ###
