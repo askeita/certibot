@@ -2,14 +2,15 @@ version: '3'
 
 services:
 ###> doctrine/mongodb-odm-bundle ###
-  mongodb:
+  # Named "mongo" (not "mongodb") so the Symfony CLI doesn't export a broken MONGODB_URL
+  mongo:
     # In production, you may want to use a managed database service
     image: mongodb/mongodb-community-server:latest
     environment:
       - MONGODB_INITDB_DATABASE=${MONGODB_DB:-app}
       # You should definitely set a root username and password in production
-      - MONGODB_INITDB_ROOT_USERNAME=${MONGODB_USERNAME:-}
-      - MONGODB_INITDB_ROOT_PASSWORD=${MONGODB_PASSWORD:-}
+      #- MONGODB_INITDB_ROOT_USERNAME=${MONGODB_USERNAME:-}
+      #- MONGODB_INITDB_ROOT_PASSWORD=${MONGODB_PASSWORD:-}
     volumes:
       - mongodb_data:/data/db:rw
       # You may use a bind-mounted host directory instead, so that it is harder to accidentally remove the volume and lose all your data!
