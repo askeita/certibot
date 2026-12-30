@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mongo-mapping xmlns="http://doctrine-project.org/schemas/odm/doctrine-mongo-mapping"
+                        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                        xsi:schemaLocation="http://doctrine-project.org/schemas/odm/doctrine-mongo-mapping http://doctrine-project.org/schemas/odm/doctrine-mongo-mapping.xsd">
+    <document name="App\Billing\Domain\Entitlement" collection="billing_entitlements">
+        <id field-name="id" strategy="NONE" type="string"/>
+        <field field-name="userId" name="user_id" type="string"/>
+        <field field-name="scope" type="string" enum-type="App\Billing\Domain\EntitlementScope"/>
+        <field field-name="trackId" name="track_id" type="string" nullable="true"/>
+        <field field-name="startsAt" name="starts_at" type="date_immutable"/>
+        <field field-name="expiresAt" name="expires_at" type="date_immutable" nullable="true"/>
+        <field field-name="providerReference" name="provider_reference" type="string"/>
+        <field field-name="revokedAt" name="revoked_at" type="date_immutable" nullable="true"/>
+        <indexes>
+            <index unique="true">
+                <key name="providerReference" order="asc"/>
+            </index>
+            <index>
+                <key name="userId" order="asc"/>
+            </index>
+        </indexes>
+    </document>
+</doctrine-mongo-mapping>

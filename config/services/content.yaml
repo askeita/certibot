@@ -1,0 +1,74 @@
+parameters:
+    # Generation and critique should use different models where possible (independent second opinion).
+    content.generator.model: 'gpt-4o'
+    content.generator.max_tokens: 4000
+    content.generator.temperature: 0.7
+    content.critic.model: 'gpt-4o'
+    content.critic.max_tokens: 1000
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Content\:
+        resource: '../../src/Content/'
+        exclude:
+            - '../../src/Content/Domain/'
+            - '../../src/Content/Application/Command/'
+            - '../../src/Content/Application/Message/'
+            - '../../src/Content/Application/Api/*View.php'
+            - '../../src/Content/Application/Port/SourceChunk.php'
+            - '../../src/Content/Application/Port/GenerationRequest.php'
+            - '../../src/Content/Application/Port/GeneratedQuestion.php'
+            - '../../src/Content/Application/Port/CritiqueVerdict.php'
+            - '../../src/Content/Infrastructure/Persistence/Type/'
+
+    # --- Ports -> adapters -------------------------------------------------------------------
+    App\Content\Domain\Repository\BlueprintRepository: '@App\Content\Infrastructure\Persistence\DoctrineBlueprintRepository'
+    App\Content\Domain\Repository\QuestionRepository: '@App\Content\Infrastructure\Persistence\DoctrineQuestionRepository'
+    App\Content\Application\Port\SourceChunkProvider: '@App\Content\Infrastructure\Acl\IngestionSourceChunkProvider'
+    App\Content\Application\Port\QuestionGeneratorPort: '@App\Content\Infrastructure\OpenAI\OpenAiQuestionGenerator'
+    App\Content\Application\Port\QuestionCriticPort: '@App\Content\Infrastructure\OpenAI\OpenAiQuestionCritic'
+
+    # --- Public API consumed by other contexts ----------------------------------------------------
+    App\Content\Application\Api\BlueprintReader: '@App\Content\Application\Query\BlueprintQueryService'
+    App\Content\Application\Api\PublishedQuestionReader: '@App\Content\Application\Query\PublishedQuestionQueryService'
+
+    # --- OpenAI adapters ---------------------------------------------------------------------------
+    App\Content\Infrastructure\OpenAI\OpenAiStructuredClient:
+        arguments:
+            $apiKey: '%env(resolve:OPENAI_API_KEY)%'
+
+    App\Content\Infrastructure\OpenAI\OpenAiQuestionGenerator:
+        arguments:
+            $model: '%content.generator.model%'
+            $maxTokens: '%content.generator.max_tokens%'
+            $temperature: '%content.generator.temperature%'
+
+    App\Content\Infrastructure\OpenAI\OpenAiQuestionCritic:
+        arguments:
+            $model: '%content.critic.model%'
+            $maxTokens: '%content.critic.max_tokens%'
+
+    # --- Messenger handlers (registered here so Application stays free of framework attributes) ------
+    App\Content\Application\Handler\MapObjectiveToChunksHandler:
+        tags:
+            - { name: messenger.message_handler, handles: App\Content\Application\Message\MapObjectiveToChunks }
+
+    App\Content\Application\Handler\GenerateQuestionDraftsHandler:
+        tags:
+            - { name: messenger.message_handler, handles: App\Content\Application\Message\GenerateQuestionDrafts }
+
+    App\Content\Application\Handler\CritiqueQuestionDraftHandler:
+        tags:
+            - { name: messenger.message_handler, handles: App\Content\Application\Message\CritiqueQuestionDraft }
+
+    App\Content\Application\Handler\ReviseStaleQuestionHandler:
+        tags:
+            - { name: messenger.message_handler, handles: App\Content\Application\Message\ReviseStaleQuestion }
+
+    # Integration event published by Ingestion: flags every question citing a changed chunk as STALE.
+    App\Content\Application\Handler\MarkQuestionsStaleHandler:
+        tags:
+            - { name: messenger.message_handler, handles: App\Shared\Domain\Event\DocChunksChanged }

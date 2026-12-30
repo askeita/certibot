@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mongo-mapping xmlns="http://doctrine-project.org/schemas/odm/doctrine-mongo-mapping"
+                        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                        xsi:schemaLocation="http://doctrine-project.org/schemas/odm/doctrine-mongo-mapping http://doctrine-project.org/schemas/odm/doctrine-mongo-mapping.xsd">
+    <document name="App\Content\Domain\Question" collection="content_questions">
+        <id field-name="id" strategy="NONE" type="string"/>
+        <field field-name="trackId" name="track_id" type="string"/>
+        <field field-name="blueprintVersionId" name="blueprint_version_id" type="string"/>
+        <field field-name="domainId" name="domain_id" type="string"/>
+        <field field-name="objectiveId" name="objective_id" type="string"/>
+        <field field-name="conceptId" name="concept_id" type="string"/>
+        <field field-name="status" type="string" enum-type="App\Content\Domain\QuestionStatus"/>
+        <field field-name="versions" type="content_question_versions"/>
+        <field field-name="critique" type="content_critique" nullable="true"/>
+        <field field-name="citedChunkIds" name="cited_chunk_ids" type="collection"/>
+        <field field-name="approvedBy" name="approved_by" type="string" nullable="true"/>
+        <field field-name="staleReason" name="stale_reason" type="string" nullable="true"/>
+        <field field-name="createdAt" name="created_at" type="date_immutable"/>
+        <field field-name="updatedAt" name="updated_at" type="date_immutable"/>
+        <field field-name="publishedAt" name="published_at" type="date_immutable" nullable="true"/>
+        <indexes>
+            <index>
+                <key name="status" order="asc"/>
+                <key name="updatedAt" order="desc"/>
+            </index>
+            <index>
+                <key name="citedChunkIds" order="asc"/>
+            </index>
+            <index>
+                <key name="blueprintVersionId" order="asc"/>
+                <key name="objectiveId" order="asc"/>
+            </index>
+        </indexes>
+    </document>
+</doctrine-mongo-mapping>

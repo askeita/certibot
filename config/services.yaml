@@ -7,6 +7,10 @@ parameters:
     env(MONGODB_URL): '%env(MONGODB_URL)%'
     env(MONGODB_DB): '%env(MONGODB_DB)%'
 
+imports:
+    # One file per hexagonal bounded context: port -> adapter aliases and handler tags.
+    - { resource: 'services/*.yaml', ignore_errors: not_found }
+
 services:
     # default configuration for services in *this* file
     _defaults:
@@ -21,6 +25,9 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
+            # Hexagonal bounded contexts register themselves in config/services/<context>.yaml
+            # (their own resource + port->adapter aliases); a resource here would override those explicit definitions.
+            - '../src/{Ingestion,Content,Learning,Billing,Shared}/'
 
     # ── Plugin Registry: all DocSourceInterface implementations are auto-tagged ──
     _instanceof:

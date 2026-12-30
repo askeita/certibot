@@ -1,0 +1,129 @@
+# Architecture guard-rails for the hexagonal bounded contexts (Ingestion, Content, Learning, Billing).
+# Account/ (Symfony MVC: Controller, Security, Document\User, Form, Service) and the legacy scraper code are
+# intentionally NOT layered here: they follow standard Symfony conventions.
+#
+# Rules:
+#   Domain          -> Domain (+ Shared\Domain) and pure PHP only
+#   Application     -> Application, Domain (+ Shared) and the PSR logger
+#   Infrastructure  -> its own Application/Domain, Shared and external vendors
+#   Cross-context   -> only through another context's Application\Api interfaces (consumed from Infrastructure ACL adapters)
+deptrac:
+  paths:
+    - ./src
+  exclude_files:
+    - '#.*/src/(Controller|Command|Document|EventListener|Form|Repository|Security|Service|Core|Technology)/.*#'
+    - '#.*/src/Infrastructure/OpenAI/.*#'
+    - '#.*/src/Kernel\.php#'
+  layers:
+    - name: Vendor
+      collectors:
+        - type: classLike
+          value: '^(Symfony|Doctrine|MongoDB|OpenAI|GuzzleHttp|Twig|Nelmio|Composer)\\.*'
+    - name: Psr
+      collectors:
+        - type: classLike
+          value: '^Psr\\.*'
+
+    - name: SharedDomain
+      collectors:
+        - { type: directory, value: 'src/Shared/Domain/.*' }
+    - name: SharedApplication
+      collectors:
+        - { type: directory, value: 'src/Shared/Application/.*' }
+    - name: SharedInfrastructure
+      collectors:
+        - { type: directory, value: 'src/Shared/Infrastructure/.*' }
+
+    - name: IngestionDomain
+      collectors:
+        - { type: directory, value: 'src/Ingestion/Domain/.*' }
+    - name: IngestionApi
+      collectors:
+        - { type: directory, value: 'src/Ingestion/Application/Api/.*' }
+    - name: IngestionApplication
+      collectors:
+        - type: bool
+          must:
+            - { type: directory, value: 'src/Ingestion/Application/.*' }
+          must_not:
+            - { type: directory, value: 'src/Ingestion/Application/Api/.*' }
+    - name: IngestionInfrastructure
+      collectors:
+        - { type: directory, value: 'src/Ingestion/Infrastructure/.*' }
+
+    - name: ContentDomain
+      collectors:
+        - { type: directory, value: 'src/Content/Domain/.*' }
+    - name: ContentApi
+      collectors:
+        - { type: directory, value: 'src/Content/Application/Api/.*' }
+    - name: ContentApplication
+      collectors:
+        - type: bool
+          must:
+            - { type: directory, value: 'src/Content/Application/.*' }
+          must_not:
+            - { type: directory, value: 'src/Content/Application/Api/.*' }
+    - name: ContentInfrastructure
+      collectors:
+        - { type: directory, value: 'src/Content/Infrastructure/.*' }
+
+    - name: LearningDomain
+      collectors:
+        - { type: directory, value: 'src/Learning/Domain/.*' }
+    - name: LearningApi
+      collectors:
+        - { type: directory, value: 'src/Learning/Application/Api/.*' }
+    - name: LearningApplication
+      collectors:
+        - type: bool
+          must:
+            - { type: directory, value: 'src/Learning/Application/.*' }
+          must_not:
+            - { type: directory, value: 'src/Learning/Application/Api/.*' }
+    - name: LearningInfrastructure
+      collectors:
+        - { type: directory, value: 'src/Learning/Infrastructure/.*' }
+
+    - name: BillingDomain
+      collectors:
+        - { type: directory, value: 'src/Billing/Domain/.*' }
+    - name: BillingApi
+      collectors:
+        - { type: directory, value: 'src/Billing/Application/Api/.*' }
+    - name: BillingApplication
+      collectors:
+        - type: bool
+          must:
+            - { type: directory, value: 'src/Billing/Application/.*' }
+          must_not:
+            - { type: directory, value: 'src/Billing/Application/Api/.*' }
+    - name: BillingInfrastructure
+      collectors:
+        - { type: directory, value: 'src/Billing/Infrastructure/.*' }
+
+  ruleset:
+    SharedDomain: []
+    SharedApplication: [SharedDomain]
+    SharedInfrastructure: [SharedDomain, SharedApplication, Vendor, Psr]
+
+    IngestionDomain: [SharedDomain]
+    IngestionApi: [SharedDomain]
+    IngestionApplication: [IngestionDomain, IngestionApi, SharedDomain, SharedApplication, Psr]
+    IngestionInfrastructure: [IngestionDomain, IngestionApplication, IngestionApi, SharedDomain, SharedApplication, Vendor, Psr]
+
+    ContentDomain: [SharedDomain]
+    ContentApi: [SharedDomain]
+    ContentApplication: [ContentDomain, ContentApi, SharedDomain, SharedApplication, Psr]
+    # Content consumes Ingestion only through its public Api (anti-corruption adapter).
+    ContentInfrastructure: [ContentDomain, ContentApplication, ContentApi, IngestionApi, SharedDomain, SharedApplication, Vendor, Psr]
+
+    LearningDomain: [SharedDomain]
+    LearningApi: [SharedDomain]
+    LearningApplication: [LearningDomain, LearningApi, SharedDomain, SharedApplication, Psr]
+    LearningInfrastructure: [LearningDomain, LearningApplication, LearningApi, ContentApi, BillingApi, SharedDomain, SharedApplication, Vendor, Psr]
+
+    BillingDomain: [SharedDomain]
+    BillingApi: [SharedDomain]
+    BillingApplication: [BillingDomain, BillingApi, SharedDomain, SharedApplication, Psr]
+    BillingInfrastructure: [BillingDomain, BillingApplication, BillingApi, SharedDomain, SharedApplication, Vendor, Psr]

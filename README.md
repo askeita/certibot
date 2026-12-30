@@ -14,6 +14,12 @@ CertiBot is a Symfony application for generating, crawling, and reformulating mu
 - **API** to trigger crawling and MCQ generation commands.
 - **MongoDB storage** for questions, results, and user data.
 
+## Architecture
+
+Git-based documentation ingestion and the Content / Learning / Billing contexts follow a strict hexagonal architecture
+(enforced by Deptrac and PHPStan). The Panther scraper described below is legacy and deprecated.
+See [docs/architecture.md](docs/architecture.md).
+
 ## Requirements
 
 - PHP >= 8.4 (with the `ctype`, `dom`, `iconv`, `libxml` and `mongodb` extensions)
