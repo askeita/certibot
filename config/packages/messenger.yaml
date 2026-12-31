@@ -20,5 +20,12 @@ framework:
             Symfony\Component\Notifier\Message\ChatMessage: async
             Symfony\Component\Notifier\Message\SmsMessage: async
 
+            # Content pipeline (map -> generate -> critique) and staleness propagation run asynchronously.
+            App\Content\Application\Message\MapObjectiveToChunks: async
+            App\Content\Application\Message\GenerateQuestionDrafts: async
+            App\Content\Application\Message\CritiqueQuestionDraft: async
+            App\Content\Application\Message\ReviseStaleQuestion: async
+            App\Shared\Domain\Event\DocChunksChanged: async
+
             # Route your messages to the transports
             # 'App\Message\YourMessage': async

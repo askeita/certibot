@@ -1,0 +1,41 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Ingestion\:
+        resource: '../../src/Ingestion/'
+        exclude:
+            - '../../src/Ingestion/Domain/'
+            - '../../src/Ingestion/Application/Command/'
+            - '../../src/Ingestion/Application/Api/*View.php'
+            - '../../src/Ingestion/Application/Port/DocumentationSnapshot.php'
+
+    App\Ingestion\Domain\Chunking\MarkdownChunker: ~
+    App\Ingestion\Domain\Chunking\RstChunker: ~
+
+    App\Ingestion\Application\Handler\SyncDocumentationHandler:
+        arguments:
+            $chunkers:
+                - '@App\Ingestion\Domain\Chunking\MarkdownChunker'
+                - '@App\Ingestion\Domain\Chunking\RstChunker'
+
+    App\Ingestion\Application\Port\DocSourceCatalog:
+        alias: App\Ingestion\Infrastructure\Config\ParameterDocSourceCatalog
+
+    App\Ingestion\Infrastructure\Config\ParameterDocSourceCatalog:
+        arguments:
+            $definitions: '%ingestion.sources%'
+
+    App\Ingestion\Application\Port\DocumentationSourcePort:
+        alias: App\Ingestion\Infrastructure\Git\GitCliDocumentationSource
+
+    App\Ingestion\Infrastructure\Git\GitCliDocumentationSource:
+        arguments:
+            $workspaceDir: '%ingestion.workspace_dir%'
+
+    App\Ingestion\Domain\Repository\DocChunkRepository:
+        alias: App\Ingestion\Infrastructure\Persistence\DoctrineDocChunkRepository
+
+    App\Ingestion\Application\Api\ChunkQuery:
+        alias: App\Ingestion\Infrastructure\Persistence\DoctrineDocChunkRepository

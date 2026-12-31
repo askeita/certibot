@@ -1,0 +1,8 @@
+parameters:
+    level: 8
+    paths:
+        - src/Shared
+        - src/Ingestion
+        - src/Content
+        - src/Learning
+        - src/Billing

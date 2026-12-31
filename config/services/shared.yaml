@@ -1,0 +1,13 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Shared\:
+        resource: '../../src/Shared/'
+        exclude:
+            - '../../src/Shared/Domain/'
+
+    App\Shared\Domain\Clock: '@App\Shared\Infrastructure\SystemClock'
+    App\Shared\Domain\IdGenerator: '@App\Shared\Infrastructure\RandomUuidGenerator'
+    App\Shared\Application\MessageBus: '@App\Shared\Infrastructure\MessengerMessageBus'

@@ -1,0 +1,194 @@
+# Tier 1 open-licensed documentation sources (permissive licenses only; ShareAlike is refused by License::assertIngestable()).
+# Layout/branches were verified against the upstream repositories; licenses come from the product brief and MUST be
+# re-checked by a human before enabling a source in production (docs license can differ from the code license).
+# `enabled: false` = format not supported by a chunker yet (see notes); the source is listed but never synced.
+parameters:
+    ingestion.workspace_dir: '%kernel.project_dir%/var/ingestion'
+    ingestion.sources:
+        kubernetes:
+            label: Kubernetes
+            repository: 'https://github.com/kubernetes/website.git'
+            branch: main
+            paths: ['content/en/docs']
+            content_root: 'content/en/docs'
+            url_template: 'https://kubernetes.io/docs/{path}/'
+            license: CC-BY-4.0
+            attribution: 'Kubernetes Authors / The Linux Foundation, CC BY 4.0 — github.com/kubernetes/website'
+        azure:
+            label: Microsoft Azure
+            repository: 'https://github.com/MicrosoftDocs/azure-docs.git'
+            branch: main
+            paths: ['articles']
+            content_root: 'articles'
+            url_template: 'https://learn.microsoft.com/en-us/azure/{path}'
+            license: CC-BY-4.0
+            attribution: '© Microsoft Corporation, CC BY 4.0 — github.com/MicrosoftDocs/azure-docs'
+            notes: 'Very large repo (sparse + blob-filtered clone). DocFX [!INCLUDE] fragments are not resolved yet.'
+        github:
+            label: GitHub
+            repository: 'https://github.com/github/docs.git'
+            branch: main
+            paths: ['content']
+            content_root: 'content'
+            url_template: 'https://docs.github.com/en/{path}'
+            license: CC-BY-4.0
+            attribution: '© GitHub, Inc., CC BY 4.0 — github.com/github/docs'
+        docker:
+            label: Docker
+            repository: 'https://github.com/docker/docs.git'
+            branch: main
+            paths: ['content/manuals']
+            content_root: 'content/manuals'
+            url_template: 'https://docs.docker.com/{path}/'
+            license: Apache-2.0
+            attribution: 'Docker, Inc., Apache-2.0 — github.com/docker/docs'
+        helm:
+            label: Helm
+            repository: 'https://github.com/helm/helm-www.git'
+            branch: main
+            paths: ['docs']
+            content_root: 'docs'
+            url_template: 'https://helm.sh/docs/{path}'
+            license: MIT
+            attribution: 'The Helm Authors, MIT — github.com/helm/helm-www'
+        laravel:
+            label: Laravel
+            repository: 'https://github.com/laravel/docs.git'
+            branch: 13.x
+            paths: []
+            url_template: 'https://laravel.com/docs/13.x/{path}'
+            license: MIT
+            attribution: 'Laravel LLC, MIT — github.com/laravel/docs'
+        spring:
+            label: Spring Framework
+            repository: 'https://github.com/spring-projects/spring-framework.git'
+            branch: main
+            paths: ['framework-docs/modules/ROOT/pages']
+            content_root: 'framework-docs/modules/ROOT/pages'
+            url_template: 'https://docs.spring.io/spring-framework/reference/{path}.html'
+            license: Apache-2.0
+            attribution: 'Broadcom / VMware, Apache-2.0 — github.com/spring-projects/spring-framework'
+            format: asciidoc
+            enabled: false
+            notes: 'AsciiDoc: needs an AsciiDocChunker.'
+        dotnet:
+            label: '.NET / C#'
+            repository: 'https://github.com/dotnet/docs.git'
+            branch: main
+            paths: ['docs']
+            content_root: 'docs'
+            url_template: 'https://learn.microsoft.com/en-us/dotnet/{path}'
+            license: CC-BY-4.0
+            attribution: '.NET Foundation and contributors, CC BY 4.0 — github.com/dotnet/docs'
+        nodejs:
+            label: Node.js
+            repository: 'https://github.com/nodejs/node.git'
+            branch: main
+            paths: ['doc/api']
+            content_root: 'doc/api'
+            url_template: 'https://nodejs.org/api/{path}.html'
+            license: MIT
+            attribution: 'Node.js contributors, MIT — github.com/nodejs/node'
+        django:
+            label: Django
+            repository: 'https://github.com/django/django.git'
+            branch: main
+            paths: ['docs']
+            format: rst
+            content_root: 'docs'
+            url_template: 'https://docs.djangoproject.com/en/stable/{path}/'
+            license: BSD-3-Clause
+            attribution: 'Django Software Foundation, BSD-3-Clause — github.com/django/django'
+        react:
+            label: React
+            repository: 'https://github.com/reactjs/react.dev.git'
+            branch: main
+            paths: ['src/content']
+            content_root: 'src/content'
+            url_template: 'https://react.dev/{path}'
+            license: CC-BY-4.0
+            attribution: 'Meta Platforms, Inc., CC BY 4.0 — github.com/reactjs/react.dev'
+        vue:
+            label: Vue 3
+            repository: 'https://github.com/vuejs/docs.git'
+            branch: main
+            paths: ['src']
+            content_root: 'src'
+            url_template: 'https://vuejs.org/{path}.html'
+            license: CC-BY-4.0
+            attribution: 'Vue.js contributors, CC BY 4.0 (images excluded) — github.com/vuejs/docs'
+        angular:
+            label: Angular
+            repository: 'https://github.com/angular/angular.git'
+            branch: main
+            paths: ['adev/src/content']
+            content_root: 'adev/src/content'
+            url_template: 'https://angular.dev/{path}'
+            license: MIT
+            attribution: 'Google LLC, MIT — github.com/angular/angular'
+        typescript:
+            label: TypeScript
+            repository: 'https://github.com/microsoft/TypeScript-Website.git'
+            branch: v2
+            paths: ['packages/documentation/copy/en']
+            content_root: 'packages/documentation/copy/en'
+            url_template: 'https://www.typescriptlang.org/docs/{path}.html'
+            license: CC-BY-4.0
+            attribution: '© Microsoft Corporation, CC BY 4.0 — github.com/microsoft/TypeScript-Website'
+            notes: 'Canonical URLs are approximate for handbook pages.'
+        python:
+            label: Python
+            repository: 'https://github.com/python/cpython.git'
+            branch: main
+            paths: ['Doc']
+            format: rst
+            content_root: 'Doc'
+            url_template: 'https://docs.python.org/3/{path}.html'
+            strip_index: false
+            license: PSF-2.0
+            attribution: 'Python Software Foundation, PSF License v2 — github.com/python/cpython'
+        php:
+            label: PHP
+            repository: 'https://github.com/php/doc-en.git'
+            branch: master
+            paths: ['language', 'reference']
+            content_root: ''
+            url_template: 'https://www.php.net/manual/en/{path}.php'
+            license: CC-BY-3.0
+            attribution: 'The PHP Documentation Group, CC BY 3.0 — github.com/php/doc-en'
+            format: docbook
+            enabled: false
+            notes: 'DocBook XML: needs a DocBookChunker.'
+        go:
+            label: Go
+            repository: 'https://github.com/golang/website.git'
+            branch: master
+            paths: ['_content/doc']
+            content_root: '_content/doc'
+            url_template: 'https://go.dev/doc/{path}'
+            license: BSD-3-Clause
+            attribution: 'The Go Authors, BSD-3-Clause — github.com/golang/website'
+            format: html
+            enabled: false
+            notes: 'Mostly HTML templates: needs an HtmlChunker.'
+        rust:
+            label: Rust
+            repository: 'https://github.com/rust-lang/book.git'
+            branch: main
+            paths: ['src']
+            content_root: 'src'
+            url_template: 'https://doc.rust-lang.org/book/{path}.html'
+            license: 'MIT OR Apache-2.0'
+            attribution: 'The Rust Project Developers, MIT OR Apache-2.0 — github.com/rust-lang/book'
+        postgresql:
+            label: PostgreSQL
+            repository: 'https://github.com/postgres/postgres.git'
+            branch: master
+            paths: ['doc/src/sgml']
+            content_root: 'doc/src/sgml'
+            url_template: 'https://www.postgresql.org/docs/current/{path}.html'
+            license: PostgreSQL
+            attribution: 'PostgreSQL Global Development Group, PostgreSQL License — github.com/postgres/postgres'
+            format: docbook
+            enabled: false
+            notes: 'DocBook SGML/XML: needs a DocBookChunker.'

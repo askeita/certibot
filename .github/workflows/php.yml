@@ -62,6 +62,12 @@ jobs:
     - name: Build frontend assets
       run: npm run build
 
+    - name: Check architecture boundaries (Deptrac)
+      run: vendor/bin/deptrac analyse --no-progress
+
+    - name: Static analysis (PHPStan)
+      run: vendor/bin/phpstan analyse --no-progress
+
     - name: Run test suite
       run: vendor/bin/phpunit
       env:

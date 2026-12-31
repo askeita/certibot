@@ -1,0 +1,25 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Billing\:
+        resource: '../../src/Billing/'
+        exclude:
+            - '../../src/Billing/Domain/'
+            - '../../src/Billing/Application/Command/'
+            - '../../src/Billing/Application/Exception/'
+            - '../../src/Billing/Application/Port/PaymentEvent.php'
+
+    App\Billing\Domain\Repository\EntitlementRepository:
+        alias: App\Billing\Infrastructure\Persistence\DoctrineEntitlementRepository
+
+    App\Billing\Application\Api\AccessChecker:
+        alias: App\Billing\Application\EntitlementAccessChecker
+
+    App\Billing\Application\Port\PaymentWebhookParser:
+        alias: App\Billing\Infrastructure\Payment\LemonSqueezyWebhookParser
+
+    App\Billing\Infrastructure\Payment\LemonSqueezyWebhookParser:
+        arguments:
+            $secret: '%env(LEMONSQUEEZY_WEBHOOK_SECRET)%'

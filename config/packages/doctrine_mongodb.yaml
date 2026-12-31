@@ -1,4 +1,10 @@
 doctrine_mongodb:
+    # Content stores value objects (question versions, critique, blueprint domains) as sub-documents
+    # through custom types, so its Domain classes need no embedded-document mapping.
+    types:
+        content_question_versions: App\Content\Infrastructure\Persistence\Type\QuestionVersionsType
+        content_critique: App\Content\Infrastructure\Persistence\Type\CritiqueType
+        content_exam_domains: App\Content\Infrastructure\Persistence\Type\ExamDomainsType
     auto_generate_proxy_classes: true
     auto_generate_hydrator_classes: true
     auto_generate_persistent_collection_classes: true
@@ -9,13 +15,36 @@ doctrine_mongodb:
     default_database: '%env(resolve:MONGODB_DB)%'
     document_managers:
         default:
-            auto_mapping: true
+            auto_mapping: false
             mappings:
+                # Account (standard Symfony MVC): attribute-mapped documents.
                 App:
                     type: attribute
                     is_bundle: false
                     dir: '%kernel.project_dir%/src/Document'
                     prefix: 'App\Document'
+                # Hexagonal bounded contexts: pure PHP Domain classes mapped by external
+                # <ClassName>.mongodb.xml files, so Domain never imports Doctrine.
+                Ingestion:
+                    type: xml
+                    is_bundle: false
+                    dir: '%kernel.project_dir%/src/Ingestion/Infrastructure/Persistence/Mapping'
+                    prefix: 'App\Ingestion\Domain'
+                Content:
+                    type: xml
+                    is_bundle: false
+                    dir: '%kernel.project_dir%/src/Content/Infrastructure/Persistence/Mapping'
+                    prefix: 'App\Content\Domain'
+                Learning:
+                    type: xml
+                    is_bundle: false
+                    dir: '%kernel.project_dir%/src/Learning/Infrastructure/Persistence/Mapping'
+                    prefix: 'App\Learning\Domain'
+                Billing:
+                    type: xml
+                    is_bundle: false
+                    dir: '%kernel.project_dir%/src/Billing/Infrastructure/Persistence/Mapping'
+                    prefix: 'App\Billing\Domain'
 
 when@prod:
     doctrine_mongodb:

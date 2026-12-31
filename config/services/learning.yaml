@@ -1,0 +1,33 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Learning\:
+        resource: '../../src/Learning/'
+        exclude:
+            - '../../src/Learning/Domain/'
+            - '../../src/Learning/Application/Command/'
+            - '../../src/Learning/Application/Query/'
+            - '../../src/Learning/Application/Api/*View.php'
+            - '../../src/Learning/Application/Api/*Dto.php'
+
+    # Domain/ is excluded from autowiring (pure PHP): declare the domain services handlers need.
+    Random\Randomizer: ~
+
+    App\Learning\Domain\FsrsScheduler: ~
+
+    App\Learning\Domain\LearnModePlanner: ~
+
+    App\Learning\Domain\ExamSampler:
+        arguments:
+            $randomizer: '@Random\Randomizer'
+
+    App\Learning\Domain\Repository\ConceptMasteryRepository: '@App\Learning\Infrastructure\Persistence\DoctrineConceptMasteryRepository'
+    App\Learning\Domain\Repository\ExamAttemptRepository: '@App\Learning\Infrastructure\Persistence\DoctrineExamAttemptRepository'
+
+    # Anti-corruption adapters: Learning owns these ports, Content/Billing only expose their public Api.
+    App\Learning\Application\Port\ExamBlueprintProvider: '@App\Learning\Infrastructure\Acl\ContentExamBlueprintProvider'
+    App\Learning\Application\Port\ConceptGraphProvider: '@App\Learning\Infrastructure\Acl\ContentConceptGraphProvider'
+    App\Learning\Application\Port\QuestionPoolProvider: '@App\Learning\Infrastructure\Acl\ContentQuestionPoolProvider'
+    App\Learning\Application\Port\TrackAccessChecker: '@App\Learning\Infrastructure\Acl\BillingTrackAccessChecker'

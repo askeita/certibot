@@ -35,3 +35,11 @@ yarn-error.log
 ###> package managers ###
 yarn.lock
 ###< package managers ###
+
+###> phpstan/phpstan ###
+phpstan.neon
+###< phpstan/phpstan ###
+
+###> deptrac/deptrac ###
+/.deptrac.cache
+###< deptrac/deptrac ###
